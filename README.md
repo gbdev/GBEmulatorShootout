@@ -47,6 +47,25 @@ If you'd like to contribute to the project, please read [CONTRIBUTING.md](CONTRI
 
 ## Usage
 
+### Run tests on GitHub Actions
+
+Open **Actions → CI - emulator tests → Run workflow**. Choose an emulator
+from the dropdown and enter the exact, case-sensitive test name from the
+[results table](https://gbdev.io/GBEmulatorShootout/), including any model
+suffix. Each input defaults to `all`.
+
+| Emulator | Test | Runs |
+| --- | --- | --- |
+| `all` | `acid/dmg-acid2.gb` | One test on every emulator |
+| `SameBoy` | `all` | The full suite on SameBoy |
+| `SameBoy` | `acid/which.gb (DMG)` | Only the DMG variant on SameBoy |
+| `all` | `all` | The full suite on every emulator |
+
+Download single-test results from the workflow run's **Artifacts** section.
+Full-suite runs also update the results table for the selected emulators.
+
+### Run tests locally
+
 Install the dependencies:
 
 ```sh

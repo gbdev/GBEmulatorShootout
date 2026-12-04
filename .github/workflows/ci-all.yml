@@ -1,97 +1,91 @@
-name: CI - all emulators
+name: CI - emulator tests
+run-name: "CI - ${{ inputs.emulator }} / ${{ inputs.test }}"
 
 on:
   workflow_dispatch:
+    inputs:
+      emulator:
+        description: Emulator to run
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - ares
+          - Beaten Dying Moon
+          - bgb
+          - binjgb
+          - DocBoy
+          - Emmy
+          - Emulicious
+          - GambatteSpeedrun
+          - gameroy
+          - Goomba
+          - GSE
+          - KiGB
+          - mGBA
+          - No$gmb
+          - PyBoy
+          - SameBoy
+          - VisualBoyAdvance
+          - VisualBoyAdvance-M
+      test:
+        description: Exact test name from the results table, or all
+        type: string
+        required: true
+        default: all
 
 permissions:
   contents: write
 
 jobs:
-  run-all:
+  select:
+    runs-on: windows-latest
+    outputs:
+      emulators: ${{ steps.select.outputs.emulators }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - run: python -m pip install -r requirements-core.txt
+      - name: Validate selection and build emulator matrix
+        id: select
+        env:
+          EMULATOR: ${{ inputs.emulator }}
+          TEST_NAME: ${{ inputs.test }}
+        run: |
+          $filters = @()
+          if ($env:TEST_NAME -cne 'all') {
+            $filters += "--test-name=$env:TEST_NAME"
+          }
+          python main.py --dump-emulators-json @filters
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $catalog = Get-Content -Raw emulators.json | ConvertFrom-Json
+          $emulators = @($catalog.psobject.Properties.Name)
+          if ($env:EMULATOR -ne 'all') {
+            $emulators = @($emulators | Where-Object { $_ -eq $env:EMULATOR })
+            if (!$emulators.Count) { throw "Unknown emulator '$env:EMULATOR'" }
+          }
+          $json = ConvertTo-Json -InputObject $emulators -Compress
+          "emulators=$json" >> $env:GITHUB_OUTPUT
+
+  run:
+    needs: select
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - emulator: Beaten Dying Moon
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: mGBA
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: KiGB
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: SameBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: bgb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: VisualBoyAdvance
-            needs_chromedriver: false
-            needs_audio: false
-            extra_requirements: ''
-          - emulator: VisualBoyAdvance-M
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: No$gmb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: GambatteSpeedrun
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Emulicious
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Goomba
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: binjgb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: PyBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: ares
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Emmy
-            needs_chromedriver: true
-            needs_audio: false
-            extra_requirements: requirements-emmy.txt
-          - emulator: gameroy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: DocBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: GSE
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
+        emulator: ${{ fromJSON(needs.select.outputs.emulators) }}
     uses: ./.github/workflows/emulator-runner.yml
     with:
       emulator: ${{ matrix.emulator }}
-      needs_chromedriver: ${{ matrix.needs_chromedriver }}
-      needs_audio: ${{ matrix.needs_audio }}
-      extra_requirements: ${{ matrix.extra_requirements }}
+      test: ${{ inputs.test }}
+      needs_chromedriver: ${{ matrix.emulator == 'Emmy' }}
+      needs_audio: ${{ matrix.emulator != 'Emmy' && matrix.emulator != 'VisualBoyAdvance' }}
+      extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
-    if: ${{ always() }}
-    needs: run-all
+    if: ${{ always() && needs.select.result == 'success' && inputs.test == 'all' }}
+    needs: [select, run]
     uses: ./.github/workflows/deploy-pages.yml
