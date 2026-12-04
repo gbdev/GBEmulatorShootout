@@ -86,6 +86,11 @@ jobs:
       extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
-    if: ${{ always() && needs.select.result == 'success' && inputs.test == 'all' }}
+    if: ${{ !cancelled() && needs.select.result == 'success' }}
     needs: [select, run]
+    permissions:
+      contents: write
+      pages: write
     uses: ./.github/workflows/deploy-pages.yml
+    with:
+      test: ${{ inputs.test }}

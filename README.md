@@ -61,8 +61,10 @@ suffix. Each input defaults to `all`.
 | `SameBoy` | `acid/which.gb (DMG)` | Only the DMG variant on SameBoy |
 | `all` | `all` | The full suite on every emulator |
 
-Download single-test results from the workflow run's **Artifacts** section.
-Full-suite runs also update the results table for the selected emulators.
+Results are available in the run's **Artifacts** section and on GitHub Pages.
+A single-test run updates that test's result and screenshot for each selected
+emulator that produced a result. A full-suite run replaces the published
+results for each emulator that produced a results file.
 
 ### Run tests locally
 
