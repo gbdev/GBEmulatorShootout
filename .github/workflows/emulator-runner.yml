@@ -6,6 +6,9 @@ on:
       emulator:
         required: true
         type: string
+      test:
+        type: string
+        default: all
       needs_chromedriver:
         required: false
         type: boolean
@@ -87,7 +90,15 @@ jobs:
           & $devcon install $screamInf '*Scream'
 
       - name: Run emulator tests
-        run: python main.py --emulator "${{ inputs.emulator }}"
+        env:
+          EMULATOR: ${{ inputs.emulator }}
+          TEST_NAME: ${{ inputs.test }}
+        run: |
+          $filters = @()
+          if ($env:TEST_NAME -cne 'all') {
+            $filters += "--test-name=$env:TEST_NAME"
+          }
+          python main.py --emulator $env:EMULATOR @filters
 
       - name: Upload emulator results
         uses: actions/upload-artifact@v7

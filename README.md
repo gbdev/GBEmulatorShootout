@@ -47,6 +47,8 @@ If you'd like to contribute to the project, please read [CONTRIBUTING.md](CONTRI
 
 ## Usage
 
+### Run tests locally
+
 Install the dependencies:
 
 ```sh
@@ -91,6 +93,27 @@ Build the HTML report:
 ```sh
 python build.py --emulators emulators.json --tests tests.json --results-dir . --output index.html
 ```
+
+### Run tests on GitHub Actions (for maintainers)
+
+Open **Actions → CI - emulator tests → Run workflow**. Choose an emulator
+from the dropdown and enter the exact, case-sensitive test name from the
+[results table](https://gbdev.io/GBEmulatorShootout/), including any model
+suffix. Each input defaults to `all`.
+
+For example:
+
+| Emulator | Test | Runs |
+| --- | --- | --- |
+| `all` | `acid/dmg-acid2.gb` | One test on every emulator |
+| `SameBoy` | `all` | The full suite on SameBoy |
+| `SameBoy` | `acid/which.gb (DMG)` | Only the DMG variant on SameBoy |
+| `all` | `all` | The full suite on every emulator |
+
+Results are available in the run's **Artifacts** section and on GitHub Pages.
+A single-test run updates that test's result and screenshot for each selected
+emulator that produced a result. A full-suite run replaces the published
+results for each emulator that produced a results file.
 
 ## License
 

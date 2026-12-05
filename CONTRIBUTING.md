@@ -9,6 +9,7 @@ To add a new emulator:
 1. Create a new file in `emulators/` implementing the base emulator interface.
 2. Add the emulator specification to `EMULATOR_SPECS` in `main.py`.
 3. Implement the required methods: `setup()`, `run()`, `undoSetup()`.
+4. Add the specification's `name` to `on.workflow_dispatch.inputs.emulator.options` in [.github/workflows/ci-all.yml](.github/workflows/ci-all.yml) so the emulator appears in the CI **Run workflow** dropdown.
 
 An example emulator specification:
 
