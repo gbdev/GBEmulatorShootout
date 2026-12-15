@@ -21,6 +21,14 @@ An example emulator specification:
 }
 ```
 
+### Emulator inclusion criteria
+
+There are hundreds of Game Boy emulators, which it would be expensive for us and overwhelming for users to view all at once. As such, the shootout maintainers curate which emulators get listed.
+
+An emulator is most likely to be accepted if it's significant to the community: widely used, highly accurate, historically important, technically unique, or notable in some other way.
+
+If you want to contribute an emulator to a more exhaustive list, consider [EMULATORS.md](https://github.com/gbdev/awesome-gbdev/blob/master/EMULATORS.md) in the [awesome-gbdev](https://github.com/gbdev/awesome-gbdev/) repository.
+
 ### AI disclosure
 
 There are two different things to disclose: AI used to prepare your contribution, and AI used to make the resource (an emulator or a test) that you're adding.
