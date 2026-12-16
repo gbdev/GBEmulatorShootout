@@ -1,12 +1,15 @@
 from test import *
 
 
-def dmg(name):
-    result = name.replace(".gb", "_dmg_blob.png")
+def dmg(name, *, dmg_b=False):
+    path = "mealybug-tearoom-tests/" + name
+    result = [path.replace(".gb", "_dmg_blob.png")]
+    if dmg_b:
+        result.append(path.replace(".gb", "_dmg_cpu_b.png"))
     return Test(
         "mealybug-tearoom-tests/" + name + " (DMG)",
         rom="mealybug-tearoom-tests/" + name,
-        result="mealybug-tearoom-tests/" + result,
+        result=result,
         model=DMG,
         runtime=0.5
     )
@@ -35,7 +38,7 @@ dmgs = [
     dmg("ppu/m2_win_en_toggle.gb"),
     dmg("ppu/m3_bgp_change.gb"),
     dmg("ppu/m3_bgp_change_sprites.gb"),
-    dmg("ppu/m3_lcdc_bg_en_change.gb"),
+    dmg("ppu/m3_lcdc_bg_en_change.gb", dmg_b=True),
     # dmgb("ppu/m3_lcdc_bg_en_change2.gb"),
     dmg("ppu/m3_lcdc_bg_map_change.gb"),
     # dmgb("ppu/m3_lcdc_bg_map_change2.gb"),
@@ -48,7 +51,7 @@ dmgs = [
     dmg("ppu/m3_lcdc_tile_sel_win_change.gb"),
     # dmgb("ppu/m3_lcdc_tile_sel_win_change2.gb"),
     dmg("ppu/m3_lcdc_win_en_change_multiple.gb"),
-    dmg("ppu/m3_lcdc_win_en_change_multiple_wx.gb"),
+    dmg("ppu/m3_lcdc_win_en_change_multiple_wx.gb", dmg_b=True),
     dmg("ppu/m3_lcdc_win_map_change.gb"),
     # dmgb("ppu/m3_lcdc_win_map_change2.gb"),
     dmg("ppu/m3_obp0_change.gb"),
