@@ -209,7 +209,9 @@ def checkFilter(input, filter_data):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('--test', action='append', help="Filter for tests with keywords")
+    test_filter = parser.add_mutually_exclusive_group()
+    test_filter.add_argument('--test', action='append', help="Filter for tests with keywords")
+    test_filter.add_argument('--test-name', help="Run a test by its exact name in the results table")
     parser.add_argument('--emulator', action='append', help="Filter to test only emulators with keywords")
     parser.add_argument('--model', action='append', help="Filter for tests of given model")
     parser.add_argument('--get-runtime', action='store_true')
@@ -222,6 +224,13 @@ if __name__ == "__main__":
         if model not in ["DMG", "CGB", "SGB"]:
             print("Model %s is invalid. Only DMG, CGB and SGB are valid models")
             exit(1)
+
+    if args.test_name is not None:
+        # The HTML table inserts zero-width spaces after slashes for line wrapping.
+        test_name = args.test_name.strip().replace("/\u200b", "/")
+        tests = [test for test in tests if str(test) == test_name]
+        if not tests:
+            parser.error("Unknown test name %r. Use the full name from the results table." % args.test_name)
 
     tests = [
         test
