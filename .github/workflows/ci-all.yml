@@ -36,7 +36,7 @@ on:
         default: all
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   select:
@@ -86,7 +86,7 @@ jobs:
       extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
-    if: ${{ !cancelled() && needs.select.result == 'success' }}
+    if: ${{ !cancelled() && needs.select.result == 'success' && github.ref == 'refs/heads/main' }}
     needs: [select, run]
     permissions:
       contents: write

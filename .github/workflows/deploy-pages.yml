@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     concurrency:
       group: publish-gh-pages

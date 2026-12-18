@@ -110,10 +110,12 @@ For example:
 | `SameBoy` | `acid/which.gb (DMG)` | Only the DMG variant on SameBoy |
 | `all` | `all` | The full suite on every emulator |
 
-Results are available in the run's **Artifacts** section and on GitHub Pages.
-A single-test run updates that test's result and screenshot for each selected
-emulator that produced a result. A full-suite run replaces the published
-results for each emulator that produced a results file.
+Results are available in the run's **Artifacts** section on every branch.
+Only runs on `main` publish to GitHub Pages. A full-suite run replaces each
+emulator's published results file when it produces a new one. A single-test
+run updates only the selected test's result and screenshot for each emulator
+that produced a result. The published JSON records the rerun date on that
+test and preserves the date of the last full suite.
 
 ## License
 

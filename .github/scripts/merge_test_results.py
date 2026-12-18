@@ -28,11 +28,12 @@ def merge_test_results(artifacts, pages):
         if set(incoming["tests"]) != {name}:
             raise ValueError(f"{artifact.name} must contain only the selected test {name!r}")
 
+        # The file-level date belongs to the last full suite, if one has run.
+        incoming["tests"][name]["date"] = incoming.pop("date")
         destination = pages / artifact.name
         if destination.exists():
             published = read_json(destination)
             published["tests"][name] = incoming["tests"][name]
-            published["date"] = incoming["date"]
             write_json(destination, published)
         else:
             write_json(destination, incoming)
