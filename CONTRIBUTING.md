@@ -9,6 +9,7 @@ To add a new emulator:
 1. Create a new file in `emulators/` implementing the base emulator interface.
 2. Add the emulator specification to `EMULATOR_SPECS` in `main.py`.
 3. Implement the required methods: `setup()`, `run()`, `undoSetup()`.
+4. Add the specification's `name` to `on.workflow_dispatch.inputs.emulator.options` in [.github/workflows/ci-all.yml](.github/workflows/ci-all.yml) so the emulator appears in the CI **Run workflow** dropdown.
 
 An example emulator specification:
 
@@ -20,6 +21,14 @@ An example emulator specification:
     'url': "https://myemulator.example.com/",
 }
 ```
+
+### Emulator inclusion criteria
+
+There are hundreds of Game Boy emulators, which it would be expensive for us and overwhelming for users to view all at once. As such, the shootout maintainers curate which emulators get listed.
+
+An emulator is most likely to be accepted if it's significant to the community: widely used, highly accurate, historically important, technically unique, or notable in some other way.
+
+If you want to contribute an emulator to a more exhaustive list, consider [EMULATORS.md](https://github.com/gbdev/awesome-gbdev/blob/master/EMULATORS.md) in the [awesome-gbdev](https://github.com/gbdev/awesome-gbdev/) repository.
 
 ### AI disclosure
 
