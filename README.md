@@ -29,7 +29,7 @@ If you'd like to contribute to the project, please read [CONTRIBUTING.md](CONTRI
 - [Emulicious](https://emulicious.net/)
 - [Gambatte-Speedrun](https://github.com/pokemon-speedrunning/gambatte-speedrun)
 - [GameRoy](https://github.com/Rodrigodd/gameroy)
-- [gb-cycle](https://github.com/pakitovic/gb-cycle)
+- [gb-cycle](https://github.com/pakitovic/gb-cycle) †
 - [Goomba Color](https://www.dwedit.org/gba/goombacolor.php)
 - [KiGB](http://kigb.emuunlim.com/)
 - [mGBA](https://mgba.io/)
@@ -47,6 +47,8 @@ If you'd like to contribute to the project, please read [CONTRIBUTING.md](CONTRI
 - Python 3.7+
 
 ## Usage
+
+### Run tests locally
 
 Install the dependencies:
 
@@ -92,6 +94,29 @@ Build the HTML report:
 ```sh
 python build.py --emulators emulators.json --tests tests.json --results-dir . --output index.html
 ```
+
+### Run tests on GitHub Actions (for maintainers)
+
+Open **Actions → CI - emulator tests → Run workflow**. Choose an emulator
+from the dropdown and enter the exact, case-sensitive test name from the
+[results table](https://gbdev.io/GBEmulatorShootout/), including any model
+suffix. Each input defaults to `all`.
+
+For example:
+
+| Emulator | Test | Runs |
+| --- | --- | --- |
+| `all` | `acid/dmg-acid2.gb` | One test on every emulator |
+| `SameBoy` | `all` | The full suite on SameBoy |
+| `SameBoy` | `acid/which.gb (DMG)` | Only the DMG variant on SameBoy |
+| `all` | `all` | The full suite on every emulator |
+
+Results are available in the run's **Artifacts** section on every branch.
+Only runs on `main` publish to GitHub Pages. A full-suite run replaces each
+emulator's published results file when it produces a new one. A single-test
+run updates only the selected test's result and screenshot for each emulator
+that produced a result. The published JSON records the rerun date on that
+test and preserves the date of the last full suite.
 
 ## License
 
