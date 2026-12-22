@@ -89,6 +89,14 @@ jobs:
 
           & $devcon install $screamInf '*Scream'
 
+      # Some hosted runners receive HTTP 403 from the No$gmb download host.
+      - name: Cache the No$gmb 2.5 Windows archive
+        if: ${{ inputs.emulator == 'No$gmb' }}
+        uses: actions/cache@v5
+        with:
+          path: downloads/no$gmb.zip
+          key: nocash-gmb-windows-2.5
+
       - name: Run emulator tests
         env:
           EMULATOR: ${{ inputs.emulator }}
