@@ -10,8 +10,9 @@ class DocBoy(Emulator):
         super().__init__("DocBoy", "https://github.com/Docheinstein/docboy", startup_time=1, features=(PCM,))
 
     def setup(self):
+        release = "https://github.com/Docheinstein/docboy/releases/latest/download"
         for model in ["dmg", "cgb"]:
-            downloadGithubRelease(f"Docheinstein/docboy", f"downloads/docboy-{model}.zip", filter=lambda n: model in n and "win" in n)
+            download(f"{release}/docboy-{model}-sdl-windows.zip", f"downloads/docboy-{model}.zip")
             extract(f"downloads/docboy-{model}.zip", f"emu/docboy-{model}")
             setDPIScaling(f"emu/docboy-{model}/docboy-sdl.exe")
             shutil.copyfile(os.path.join(os.path.dirname(__file__), "docboy.ini"), f"emu/docboy-{model}/docboy.ini")
