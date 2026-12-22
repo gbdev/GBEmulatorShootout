@@ -52,7 +52,8 @@ class VBA(Emulator):
 
     def getScreenshot(self):
         screenshot = getScreenshot(self.title_check)
-        if screenshot is None:
+        # The SDL window can appear before it has a drawable client area.
+        if screenshot is None or not screenshot.width or not screenshot.height:
             return None
 
         if screenshot.size == (320, 288):
