@@ -103,6 +103,12 @@ EMULATOR_SPECS = [
         'url': "https://problemkaputt.de/gmb.htm",
     },
     {
+        'factory': lambda: _new_instance("emulators.nubo", "Nubo"),
+        'keywords': ["Nubo", "nubo"],
+        'name': "Nubo",
+        'url': "https://github.com/mschoenm/nubo",
+    },
+    {
         'factory': lambda: _new_instance("emulators.gambatte", "GambatteSpeedrun"),
         'keywords': ["GambatteSpeedrun", "gambatte"],
         'name': "GambatteSpeedrun",
