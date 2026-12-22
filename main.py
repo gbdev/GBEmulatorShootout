@@ -310,6 +310,9 @@ if __name__ == "__main__":
             emulator.setup()
         except Exception:
             print(f'Exception while setting up {emulator}')
+            # CI runs one emulator per job. A setup error leaves that job with no results.
+            if len(emulators) == 1:
+                raise
             traceback.print_exc()
             continue
 
