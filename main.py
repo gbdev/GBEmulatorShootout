@@ -73,6 +73,12 @@ EMULATOR_SPECS = [
         'url': "http://kigb.emuunlim.com/",
     },
     {
+        'factory': lambda: _new_instance("emulators.masquerade", "Masquerade"),
+        'keywords': ["Masquerade Emulator", "Masquerade", "masquerade"],
+        'name': "Masquerade",
+        'url': "https://kotambail-hegde.github.io/Masquerade-Emulator/",
+    },
+    {
         'factory': lambda: _new_instance("emulators.sameboy", "SameBoy"),
         'keywords': ["SameBoy", "sameboy"],
         'name': "SameBoy",
