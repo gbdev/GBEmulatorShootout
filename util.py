@@ -3,6 +3,7 @@ import requests
 import os
 import zipfile
 import subprocess
+import time
 import PIL.Image
 import PIL.ImageChops
 import io
@@ -19,8 +20,13 @@ def setupMesa(path):
     os.system(fr'mklink "{os.path.join(path, "opengl32.dll")}" "{os.path.join(dest, "opengl32.dll")}"')
     os.system(fr'mklink "{os.path.join(path, "libglapi.dll")}" "{os.path.join(dest, "libglapi.dll")}"')
 
+def _has_download(filename):
+    if filename.endswith(".zip"):
+        return zipfile.is_zipfile(filename)
+    return os.path.exists(filename)
+
 def download(url, filename, fake_headers=False, max_retries=5):
-    if os.path.exists(filename):
+    if _has_download(filename):
         return
 
     os.makedirs(os.path.dirname(filename), exist_ok=True)
@@ -29,37 +35,36 @@ def download(url, filename, fake_headers=False, max_retries=5):
     if fake_headers:
         headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.146 Safari/537.36'
 
-    last_exception = ValueError("max_retries must be greater than 0")
+    if max_retries <= 0:
+        raise ValueError("max_retries must be greater than 0")
 
-    for _ in range(max_retries):
+    tempname = filename + '.downloading'
+    for attempt in range(max_retries):
         try:
-            r = requests.get(url, allow_redirects=True, headers=headers, stream=True)
-
-            total_size = int(r.headers.get("Content-Length", 0))
-
-            bar = tqdm(total=total_size, unit='iB', unit_scale=True)
-            
-            tempname = filename + '.downloading'
-            try:
-                with open(tempname, 'wb') as f:
+            with requests.get(url, headers=headers, stream=True, timeout=30) as r:
+                r.raise_for_status()
+                total_size = int(r.headers.get("Content-Length", 0))
+                with open(tempname, 'wb') as f, tqdm(total=total_size, unit='iB', unit_scale=True) as bar:
                     for chunk in r.iter_content(chunk_size=1024):
                         f.write(chunk)
                         bar.update(len(chunk))
-                os.rename(tempname, filename)
-                return
-            finally:
-                if os.path.exists(tempname):
-                    os.remove(tempname)
-        except Exception as e:
-            last_exception = e
-            print("Download failed:", str(e))
-            print("Retrying...")
 
-    print("Max retries exceeded. Download failed.")
-    raise last_exception
+            # Some hosts return an error page even for a successful HTTP request.
+            if filename.endswith(".zip") and not zipfile.is_zipfile(tempname):
+                raise zipfile.BadZipFile(f"Invalid ZIP downloaded from {url}")
+            os.replace(tempname, filename)
+            return
+        except (requests.RequestException, OSError, zipfile.BadZipFile) as e:
+            if attempt + 1 == max_retries:
+                raise
+            print(f"Download failed: {e}. Retrying...")
+            time.sleep(2 ** attempt)
+        finally:
+            if os.path.exists(tempname):
+                os.remove(tempname)
 
 def downloadGithubRelease(repo, filename, *, filter=lambda n: "win" in n, allow_prerelease=False, require_asset=False):
-    if not os.path.exists(filename):
+    if not _has_download(filename):
         if allow_prerelease:
             r = requests.get("https://api.github.com/repos/%s/releases" % (repo))
             data = r.json()[0]
