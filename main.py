@@ -151,6 +151,12 @@ EMULATOR_SPECS = [
         'url': "https://github.com/Rodrigodd/gameroy",
     },
     {
+        'factory': lambda: _new_instance("emulators.gbcycle", "GbCycle"),
+        'keywords': ["gb-cycle", "gbcycle"],
+        'name': "gb-cycle",
+        'url': "https://github.com/pakitovic/gb-cycle",
+    },
+    {
         'factory': lambda: _new_instance("emulators.docboy", "DocBoy"),
         'keywords': ["DocBoy", "docboy"],
         'name': "docboy",
