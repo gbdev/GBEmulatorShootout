@@ -29,6 +29,7 @@ on:
           - SameBoy
           - VisualBoyAdvance
           - VisualBoyAdvance-M
+          - WATaBoy
       test:
         description: Exact test name from the results table, or all
         type: string
@@ -82,7 +83,7 @@ jobs:
       emulator: ${{ matrix.emulator }}
       test: ${{ inputs.test }}
       needs_chromedriver: ${{ matrix.emulator == 'Emmy' }}
-      needs_audio: ${{ matrix.emulator != 'Emmy' && matrix.emulator != 'VisualBoyAdvance' }}
+      needs_audio: ${{ matrix.emulator != 'Emmy' && matrix.emulator != 'VisualBoyAdvance' && matrix.emulator != 'WATaBoy' }}
       extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
