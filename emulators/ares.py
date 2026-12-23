@@ -43,7 +43,11 @@ class Ares(Emulator):
         if self.cgb:
             target += "c"
         shutil.copy(rom, target)
-        return subprocess.Popen([os.path.abspath("emu/ares/ares.exe"), os.path.abspath(target)], cwd="emu/ares")
+        # Both systems accept .gb files. Avoid ares's interactive system picker.
+        system = "Game Boy Color" if self.cgb else "Game Boy"
+        return subprocess.Popen([
+            os.path.abspath("emu/ares/ares.exe"), "--system", system, os.path.abspath(target)
+        ], cwd="emu/ares")
 
     def getScreenshot(self):
         screenshot = getScreenshot(self.title_check)
