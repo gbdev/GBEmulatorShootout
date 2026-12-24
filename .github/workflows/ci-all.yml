@@ -15,6 +15,7 @@ on:
           - Beaten Dying Moon
           - bgb
           - binjgb
+          - Coffee GB
           - DocBoy
           - Emmy
           - Emulicious
@@ -76,93 +77,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - emulator: Beaten Dying Moon
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: mGBA
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: KiGB
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: SameBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: bgb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: VisualBoyAdvance
-            needs_chromedriver: false
-            needs_audio: false
-            extra_requirements: ''
-          - emulator: VisualBoyAdvance-M
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: No$gmb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: GambatteSpeedrun
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Emulicious
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Goomba
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: binjgb
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Coffee GB
-            needs_chromedriver: false
-            needs_audio: true
-            needs_java: true
-            extra_requirements: ''
-          - emulator: PyBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: ares
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: Emmy
-            needs_chromedriver: true
-            needs_audio: false
-            extra_requirements: requirements-emmy.txt
-          - emulator: gameroy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: DocBoy
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
-          - emulator: GSE
-            needs_chromedriver: false
-            needs_audio: true
-            extra_requirements: ''
+        emulator: ${{ fromJSON(needs.select.outputs.emulators) }}
     uses: ./.github/workflows/emulator-runner.yml
     with:
       emulator: ${{ matrix.emulator }}
-      needs_chromedriver: ${{ matrix.needs_chromedriver }}
-      needs_audio: ${{ matrix.needs_audio }}
-      needs_java: ${{ matrix.needs_java || false }}
-      extra_requirements: ${{ matrix.extra_requirements }}
+      test: ${{ inputs.test }}
+      needs_chromedriver: ${{ matrix.emulator == 'Emmy' }}
+      needs_audio: ${{ matrix.emulator != 'Emmy' && matrix.emulator != 'VisualBoyAdvance' }}
+      needs_java: ${{ matrix.emulator == 'Coffee GB' }}
+      extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
-    if: ${{ always() }}
-    needs: run-all
+    if: ${{ !cancelled() && needs.select.result == 'success' && github.ref == 'refs/heads/main' }}
+    needs: [select, run]
+    permissions:
+      contents: write
+      pages: write
     uses: ./.github/workflows/deploy-pages.yml
+    with:
+      test: ${{ inputs.test }}
