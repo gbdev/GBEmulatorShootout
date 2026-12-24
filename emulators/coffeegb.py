@@ -63,7 +63,16 @@ class CoffeeGB(Emulator):
         ], cwd=home)
 
     def getScreenshot(self):
-        screenshot = getScreenshot(self.title_check)
-        if screenshot is None or screenshot.size[0] < 160 or screenshot.size[1] < 144:
+        img = getScreenshot(self.title_check)
+        if img is None:
             return None
-        return screenshot.crop((0, screenshot.size[1] - 144, 160, screenshot.size[1]))
+        w, h = img.size
+        menu, status = 23, 27
+        scale = min(w / 160, (h - menu - status) / 144)
+        if scale < 1:
+            return None
+        width, height = round(scale * 160), round(scale * 144)
+        left, top = (w - width) // 2, (h + menu - status - height) // 2
+        return img.crop((left, top, left + width, top + height)).resize(
+            (160, 144), PIL.Image.Resampling.NEAREST
+        )
