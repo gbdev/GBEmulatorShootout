@@ -59,8 +59,10 @@ class CoffeeGB(Emulator):
             "-Duser.home=%s" % home,
             "-jar",
             os.path.abspath(COFFEE_GB_JAR),
+            "--profile=" + model.lower(),
+            "--disable-battery-saves",
             os.path.abspath(rom),
-        ], cwd=home)
+        ], cwd=home, env={**os.environ, "LOCALAPPDATA": home})
 
     def getScreenshot(self):
         img = getScreenshot(self.title_check)
