@@ -20,6 +20,7 @@ class CoffeeGB(Emulator):
         # hosts it may run well below real time while the JVM is still warming up.
         # This only extends the deadline; matching screenshots still exit early.
         self.speed = 0.2
+        self.title_check = lambda title: title == "Coffee GB" or title.endswith(" — Coffee GB")
 
     def setup(self):
         downloadGithubRelease(
