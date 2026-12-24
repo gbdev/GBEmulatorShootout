@@ -15,6 +15,7 @@ on:
           - Beaten Dying Moon
           - bgb
           - binjgb
+          - Coffee GB
           - DocBoy
           - Emmy
           - Emulicious
@@ -83,6 +84,7 @@ jobs:
       test: ${{ inputs.test }}
       needs_chromedriver: ${{ matrix.emulator == 'Emmy' }}
       needs_audio: ${{ matrix.emulator != 'Emmy' && matrix.emulator != 'VisualBoyAdvance' }}
+      needs_java: ${{ matrix.emulator == 'Coffee GB' }}
       extra_requirements: ${{ matrix.emulator == 'Emmy' && 'requirements-emmy.txt' || '' }}
 
   deploy-pages:
