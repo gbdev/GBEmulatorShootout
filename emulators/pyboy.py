@@ -13,8 +13,8 @@ class PyBoy(Emulator):
         self.title_check = lambda title: "PyBoy" in title
 
     def setup(self):
-        download("https://gbdev.gg8.se/files/roms/bootroms/cgb_boot.bin", "emu/pyboy/cgb_boot.bin")
-        download("https://gbdev.gg8.se/files/roms/bootroms/dmg_boot.bin", "emu/pyboy/dmg_boot.bin")
+        for bootrom in ("cgb_boot.bin", "dmg_boot.bin", "sgb_boot.bin"):
+            download(f"https://gbdev.gg8.se/files/roms/bootroms/{bootrom}", f"emu/pyboy/{bootrom}")
         setDPIScaling(sys.executable)
 
         subprocess.run(
@@ -23,10 +23,11 @@ class PyBoy(Emulator):
         )
 
     def startProcess(self, rom, *, model, required_features):
-        if model not in (DMG, CGB, SGB):
+        bootrom = {DMG: "dmg_boot.bin", CGB: "cgb_boot.bin", SGB: "sgb_boot.bin"}.get(model)
+        if bootrom is None:
             return None
         self.sgb_border = model == SGB
-        mode, bootrom = ("--cgb", "cgb_boot.bin") if model == CGB else ("--dmg", "dmg_boot.bin")
+        mode = "--cgb" if model == CGB else "--dmg"
         args = [sys.executable, "-m", "pyboy", mode, "-b", bootrom, "-s", "1"]
         if self.sgb_border:
             # PyBoy enables SGB packet processing on the DMG core for SGB cartridges.
