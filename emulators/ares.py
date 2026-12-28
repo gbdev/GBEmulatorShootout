@@ -5,7 +5,11 @@ import glob
 import shutil
 import os
 import PIL.Image
-import PIL.ImageOps
+
+
+# Luminance of the four shades in ares' PPU::colorGameBoy "Game Boy"
+# palette (#aed927, #58a028, #206229, #1a452a), mapped to its RGB palette.
+DMG_SHADES = {184: 255, 125: 170, 72: 85, 53: 0}
 
 class Ares(Emulator):
     def __init__(self):
@@ -55,6 +59,7 @@ class Ares(Emulator):
             return None
         screenshot = screenshot.resize((160, 144), PIL.Image.NEAREST)
         if not self.cgb:
-            screenshot = screenshot.convert(mode="L", dither=PIL.Image.NONE)
-            screenshot = PIL.ImageOps.autocontrast(screenshot)
+            # Use the same mapping even on screens with fewer than four shades.
+            # Per-frame autocontrast leaves a blank DMG screen at 184.
+            screenshot = screenshot.convert("L").point(lambda v: DMG_SHADES.get(v, v))
         return screenshot
