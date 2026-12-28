@@ -13,7 +13,7 @@ DMG_SHADES = {184: 255, 125: 170, 72: 85, 53: 0}
 
 class Ares(Emulator):
     def __init__(self):
-        super().__init__("ares", "https://ares-emu.net/", startup_time=2.2, features=(PCM,))
+        super().__init__("ares", "https://ares-emu.net/", startup_time=2.6, features=(PCM,))
         self.title_check = lambda title: "ares" in title
 
     def setup(self):
