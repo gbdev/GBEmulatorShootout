@@ -100,9 +100,10 @@ class Emmy(Emulator):
         systemmode = {DMG: "dmg-mode", CGB: "cgb-mode"}.get(model)
         if systemmode is None:
             return None
-        # A canvas can exist while the CPU is still at zero steps. Only retry
-        # startup, before a test has executed or any screenshot has been scored.
-        for attempt in range(3):
+        # A canvas can exist while the CPU is still at zero steps, sometimes
+        # on consecutive loads. Retry startup only, before scoring any frame.
+        attempts = 6
+        for attempt in range(attempts):
             self._reset_session()
             self._wait_for_id(systemmode, clickable=True).click()
             try:
@@ -119,7 +120,7 @@ class Emmy(Emulator):
                     return None
                 raise
             except TimeoutException:
-                if attempt == 2:
+                if attempt + 1 == attempts:
                     raise
                 print(f"No CPU activity in Emmy while loading {rom}. Retrying startup.")
 
