@@ -1,9 +1,9 @@
 from util import *
 from emulator import Emulator
+from test import CGB, DMG, SGB
 import hashlib
 from pathlib import Path
 import requests
-import shutil
 
 
 # SHA-256 of the original No$gmb 2.5 Standard Windows archive.
@@ -28,9 +28,16 @@ class NoCash(Emulator):
             raise ValueError("Unexpected No$gmb 2.5 archive checksum")
         extract(archive, "emu/no$gmb")
         setDPIScaling("emu/no$gmb/no$gmb.exe")
-        shutil.copyfile(os.path.join(os.path.dirname(__file__), "nocash.ini"), "emu/no$gmb/NO$GMB.INI")
-    
+        self.config = Path(__file__).with_name("nocash.ini").read_bytes()
+
     def startProcess(self, rom, *, model, required_features):
+        # No$gmb uses the exact names from its Game System dropdown. Automatic
+        # selection can start a DMG cartridge on the wrong hardware for a test.
+        system = {DMG: b"Standard Gameboy (fast)", CGB: b"Color Gameboy", SGB: b"Super Gameboy"}.get(model)
+        if system is None:
+            return None
+        config = self.config.replace(b"Automatic, prefer CGB", system)
+        Path("emu/no$gmb/NO$GMB.INI").write_bytes(config)
         return subprocess.Popen(["emu/no$gmb/no$gmb.exe", os.path.abspath(rom)], cwd="emu/no$gmb")
 
     def getScreenshot(self):
