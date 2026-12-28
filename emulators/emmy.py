@@ -96,6 +96,15 @@ class Emmy(Emulator):
     def undoSetup(self):
         self._close_driver()
 
+    def _cpu_started(self, driver):
+        # Emmy refreshes its stats label after a full frame. A ROM can stop
+        # partway through that frame, so check the live counter first.
+        steps = driver.execute_script("return window.gbc?.cpu?.stepCounter")
+        if steps is not None:
+            return steps > 0
+        stats = driver.find_element(By.CSS_SELECTOR, "#emu-stats > div:first-child")
+        return any(c in "123456789" for c in stats.text)
+
     def startProcess(self, rom, *, model, required_features):
         systemmode = {DMG: "dmg-mode", CGB: "cgb-mode"}.get(model)
         if systemmode is None:
@@ -108,11 +117,7 @@ class Emmy(Emulator):
             self._wait_for_id(systemmode, clickable=True).click()
             try:
                 self._wait_for_id("rom-input").send_keys(os.path.abspath(rom))
-                WebDriverWait(self.driver, 3, poll_frequency=0.1).until(
-                    lambda driver: any(c in "123456789" for c in driver.find_element(
-                        By.CSS_SELECTOR, "#emu-stats > div:first-child"
-                    ).text)
-                )
+                WebDriverWait(self.driver, 3, poll_frequency=0.1).until(self._cpu_started)
                 return self.driver
             except UnexpectedAlertPresentException as error:
                 if "Could not load ROM" in (error.alert_text or ""):
