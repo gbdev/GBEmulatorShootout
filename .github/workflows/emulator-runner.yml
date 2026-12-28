@@ -29,7 +29,8 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.x'
+          # PyBoy 2.9.1 publishes Windows x64 wheels through CPython 3.14.
+          python-version: ${{ inputs.emulator == 'PyBoy' && '3.14' || '3.x' }}
 
       - name: Install base Python requirements
         run: |
@@ -88,6 +89,14 @@ jobs:
           $store.Close()
 
           & $devcon install $screamInf '*Scream'
+
+      # Some hosted runners receive HTTP 403 from the No$gmb download host.
+      - name: Cache the No$gmb 2.5 Windows archive
+        if: ${{ inputs.emulator == 'No$gmb' }}
+        uses: actions/cache@v5
+        with:
+          path: downloads/no$gmb.zip
+          key: nocash-gmb-windows-2.5
 
       - name: Run emulator tests
         env:

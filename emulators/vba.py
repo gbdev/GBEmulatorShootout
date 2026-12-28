@@ -2,6 +2,7 @@ from util import *
 from emulator import Emulator
 from test import *
 import shutil
+from pathlib import Path
 import PIL.Image
 
 
@@ -32,19 +33,27 @@ class VBA(Emulator):
             setAppCompatLayers("emu/vba/VisualBoyAdvance-SDL.exe", "DisableNXShowUI", "HIGHDPIAWARE")
         else:
             setDPIScaling("emu/vba/VisualBoyAdvance-SDL.exe")
-        shutil.copyfile(os.path.join(os.path.dirname(__file__), "VisualBoyAdvance.cfg"), "emu/vba/VisualBoyAdvance.cfg")
+        self.config = Path(__file__).with_name("VisualBoyAdvance.cfg").read_text(encoding="ascii")
         download("https://gbdev.gg8.se/files/roms/bootroms/sgb_boot.bin", "emu/vba/sgb_boot.bin")
         download("https://gbdev.gg8.se/files/roms/bootroms/cgb_boot.bin", "emu/vba/cgb_boot.bin")
         download("https://gbdev.gg8.se/files/roms/bootroms/dmg_boot.bin", "emu/vba/dmg_boot.bin")
 
     def startProcess(self, rom, *, model, required_features):
+        # VBA's automatic mode runs dual-mode ROMs in color even for DMG tests.
+        emulator_type = {DMG: 3, CGB: 1, SGB: 2}.get(model)
+        if emulator_type is None:
+            return None
+        config = self.config.replace("emulatorType=0", f"emulatorType={emulator_type}")
+        Path("emu/vba/VisualBoyAdvance.cfg").write_text(config, encoding="ascii")
+
         env = os.environ.copy()
         env["SDL_AUDIODRIVER"] = "dummy"
         return subprocess.Popen(["emu/vba/VisualBoyAdvance-SDL.exe", os.path.abspath(rom)], cwd="emu/vba", env=env)
 
     def getScreenshot(self):
         screenshot = getScreenshot(self.title_check)
-        if screenshot is None:
+        # The SDL window can appear before it has a drawable client area.
+        if screenshot is None or not screenshot.width or not screenshot.height:
             return None
 
         if screenshot.size == (320, 288):
