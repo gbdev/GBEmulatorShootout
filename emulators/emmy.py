@@ -9,7 +9,7 @@ import PIL.Image
 
 class Emmy(Emulator):
     def __init__(self):
-        super().__init__("Emmy", "https://emmy.n1ark.com/", startup_time=0.5)
+        super().__init__("Emmy", "https://emmy.n1ark.com/", startup_time=0.5, features=(PCM,))
         self.driver = None
         self.wait_timeout = 10.0
 
