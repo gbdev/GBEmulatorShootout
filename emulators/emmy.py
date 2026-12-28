@@ -2,6 +2,7 @@ from util import *
 from emulator import Emulator
 from test import *
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException, UnexpectedAlertPresentException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -22,10 +23,24 @@ class Emmy(Emulator):
             self.driver = None
 
     def _prepare_page(self):
+        # Emmy automatically starts its last ROM on load. Leave the old page first
+        # so its unload handler cannot save over the next test's storage.
+        self.driver.get("about:blank")
+        self.driver.execute_cdp_cmd("Storage.clearDataForOrigin", {
+            "origin": self.url.rstrip("/"),
+            "storageTypes": "indexeddb,local_storage",
+        })
         self.driver.get(self.url)
         self._wait(lambda driver: driver.execute_script("return document.readyState") == "complete")
         self._wait_for_id("emu-speed", clickable=True).click()
         self._ensure_settings_open()
+        self._set_option("Show Stats", True)
+        self._set_option("Toggle blending", False)
+
+    def _set_option(self, title, enabled):
+        button = self._wait(EC.element_to_be_clickable((By.CSS_SELECTOR, f'button[title="{title}"]')))
+        if ("toggled" in button.get_attribute("class").split()) != enabled:
+            button.click()
 
     def _reset_session(self, *, restart_browser=False):
         if restart_browser or self.driver is None:
@@ -61,7 +76,6 @@ class Emmy(Emulator):
         self._wait_for_id("cgb-mode", timeout=self.wait_timeout)
 
     def setup(self):
-        # requires: chormedriver (https://sites.google.com/chromium.org/driver/)
         self._reset_session(restart_browser=True)
 
     def isWindowOpen(self):
@@ -86,26 +100,33 @@ class Emmy(Emulator):
         systemmode = {DMG: "dmg-mode", CGB: "cgb-mode"}.get(model)
         if systemmode is None:
             return None
-        self._reset_session()
-        self._ensure_settings_open()
-        self._wait_for_id(systemmode, clickable=True).click()
-        rom_path = os.path.abspath(rom)
-        try:
-            self._wait_for_id("rom-input").send_keys(rom_path)
+        # A canvas can exist while the CPU is still at zero steps. Only retry
+        # startup, before a test has executed or any screenshot has been scored.
+        for attempt in range(3):
+            self._reset_session()
+            self._wait_for_id(systemmode, clickable=True).click()
             try:
-                # if an alert appeared, it means the rom is incompatible
-                self.driver.switch_to.alert.accept()
-                return None
-            except:
-                # no alert, so error thrown, so the rom is compatible
+                self._wait_for_id("rom-input").send_keys(os.path.abspath(rom))
+                WebDriverWait(self.driver, 3, poll_frequency=0.1).until(
+                    lambda driver: any(c in "123456789" for c in driver.find_element(
+                        By.CSS_SELECTOR, "#emu-stats > div:first-child"
+                    ).text)
+                )
                 return self.driver
-        except Exception as e:
-            return None
+            except UnexpectedAlertPresentException as error:
+                if "Could not load ROM" in (error.alert_text or ""):
+                    print(f"Emmy rejected {rom}: {error.alert_text}")
+                    return None
+                raise
+            except TimeoutException:
+                if attempt == 2:
+                    raise
+                print(f"No CPU activity in Emmy while loading {rom}. Retrying startup.")
 
     # must return a pillow image object
     def getScreenshot(self):
         canvas = self.driver.find_element(value="emulator-frame")
-        canvas_base64 = self.driver.execute_script("return arguments[0].toDataURL('image/png').substring(21);", canvas)
+        canvas_base64 = self.driver.execute_script("return arguments[0].toDataURL('image/png').split(',')[1];", canvas)
 
         # decode
         canvas_png = base64.b64decode(canvas_base64)
