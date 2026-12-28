@@ -16,12 +16,13 @@ SGB = "SGB"
 PCM = "PCM"
 
 class Test:
-    def __init__(self, name, *, runtime, rom=None, result=None, model=DMG, required_features=None, description=None, url=None, tags=None):
+    def __init__(self, name, *, runtime, rom=None, result=None, model=DMG, required_features=None, description=None, url=None, tags=None, early_exit=True):
         rom = rom or name
         self.name = name
         self.rom = os.path.join("testroms", rom)
         self.model = model
         self.runtime = runtime
+        self.early_exit = early_exit
         self.description = description
         self.url = url
         self.tags = tags or set()
