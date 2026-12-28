@@ -47,6 +47,8 @@ class VBA(Emulator):
         Path("emu/vba/VisualBoyAdvance.cfg").write_text(config, encoding="ascii")
 
         env = os.environ.copy()
+        # VBA only clocks the GB sound channels after SDL initializes audio.
+        # Keep the APU running without requiring a playback device.
         env["SDL_AUDIODRIVER"] = "dummy"
         return subprocess.Popen(["emu/vba/VisualBoyAdvance-SDL.exe", os.path.abspath(rom)], cwd="emu/vba", env=env)
 
