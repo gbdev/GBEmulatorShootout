@@ -20,7 +20,8 @@ class KiGB(Emulator):
             setDPIScaling("emu/kigb/kigb.exe")
     
     def startProcess(self, rom, *, model, required_features):
-        model = {DMG: 0, CGB: 1, SGB: 4}.get(model)
+        # EMU_TYPE is a mask of enabled systems. Select just the requested one.
+        model = {DMG: 1, CGB: 2, SGB: 4}.get(model)
         if model is None:
             return None
         open("emu/kigb/kigb.cfg", "wt").write("""
