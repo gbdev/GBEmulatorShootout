@@ -30,7 +30,12 @@ class MGBA(Emulator):
         model = {DMG: "DMG", CGB: "CGB", SGB: "SGB"}.get(model)
         if model is None:
             return None
-        return subprocess.Popen(["%s/mgba-sdl.exe" % (self.path), "-C", "gb.model=%s" % (model), "-C", "cgb.model=%s" % (model), "-C", "sgb.model=%s" % (model), os.path.abspath(rom)], cwd=self.path, env=env)
+        # mGBA chooses a separate setting for each cartridge header. A dual-mode
+        # cartridge uses cgb.hybridModel even when the test requests a DMG.
+        args = [os.path.join(self.path, "mgba-sdl.exe")]
+        for option in ("gb.model", "cgb.model", "sgb.model", "cgb.hybridModel", "cgb.sgbModel"):
+            args.extend(["-C", f"{option}={model}"])
+        return subprocess.Popen([*args, os.path.abspath(rom)], cwd=self.path, env=env)
 
     def getScreenshot(self):
         screenshot = getScreenshot(self.title_check)
