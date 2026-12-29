@@ -3,7 +3,6 @@ from emulator import Emulator
 from test import *
 import shutil
 from pathlib import Path
-import PIL.Image
 
 
 def _is_vbam_windows_x86_64_asset(name):
@@ -54,17 +53,12 @@ class VBA(Emulator):
 
     def getScreenshot(self):
         screenshot = getScreenshot(self.title_check)
-        # The SDL window can appear before it has a drawable client area.
-        if screenshot is None or not screenshot.width or not screenshot.height:
+        if screenshot is None or screenshot.size != (256, 224):
             return None
 
-        if screenshot.size == (320, 288):
-            background = screenshot.getpixel((screenshot.size[0] - 1, screenshot.size[1] - 1))
-            normalized = PIL.Image.new(screenshot.mode, screenshot.size, background)
-            normalized.paste(screenshot.crop((0, 2, screenshot.size[0], screenshot.size[1])), (0, 0))
-            screenshot = normalized.resize((160, 144), resample=PIL.Image.Resampling.NEAREST)
-
-        return screenshot
+        # Classic VBA's SDL window shifts the image down one scanline. At 1x
+        # the border keeps all 144 rows visible, starting at (48, 40 + 1).
+        return screenshot.crop((48, 41, 208, 185))
 
 
 class VBAM(Emulator):
