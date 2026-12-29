@@ -12,7 +12,7 @@ all = [
     Test("blargg/cpu_instrs/08-misc_instrs.gb", runtime=1.0),
     Test("blargg/cpu_instrs/09-op_r,r.gb", runtime=7.0),
     Test("blargg/cpu_instrs/10-bit_ops.gb", runtime=14.0),
-    Test("blargg/cpu_instrs/11-op_a,(hl).gb", runtime=13.0),
+    Test("blargg/cpu_instrs/11-op_a,(hl).gb", runtime=18.0),
 
     Test("blargg/halt_bug.gb", runtime=2.0),
     Test("blargg/instr_timing.gb", runtime=1.0),

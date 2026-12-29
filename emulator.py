@@ -71,11 +71,10 @@ class Emulator:
         while time.monotonic() - start_time < (test.runtime / self.speed) + self.startup_time + 5.0:
             time.sleep(0.1)
             screenshot = self.getScreenshot()
-            if screenshot is not None:
-                result = test.checkResult(screenshot)
-                if result is not None:
-                    print("Early exit: %s: %g" % (result, time.monotonic() - start_time))
-                    break
+            result = test.checkResult(screenshot) if screenshot is not None else None
+            if result is not None and test.early_exit:
+                print("Early exit: %s: %g" % (result, time.monotonic() - start_time))
+                break
             assert self.isProcessAlive(p), "Process crashed? (exit: %d)" % (self.returncode(p))
         self.endProcess(p)
         if result is None:
