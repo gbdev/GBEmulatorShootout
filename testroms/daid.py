@@ -12,7 +12,9 @@ all = [
         description="STOP instruction is usually not used, but it should blank out the screen on classic Gameboy. As the PPU is stopped. NOTE: Running this on real hardware might damage the hardware, as the screen should be turned off before STOP on DMG."),
     Test("daid/stop_instr.gb (GBC)", runtime=0.5, rom="daid/stop_instr.gb", result="daid/stop_instr.gbc.png", model=CGB, early_exit=False,
         description="STOP instruction is usually not used, but it should make the screen go black on Color Gameboy. The PPU is still running, but it cannot access VRAM, so it reads all black"),
-    Test("daid/stop_instr_gbc_mode3.gb", runtime=0.5, model=CGB,
+    # This ROM draws "LCD on: PASS" before executing STOP. Only a display
+    # that stays on after STOP should pass.
+    Test("daid/stop_instr_gbc_mode3.gb", runtime=0.5, model=CGB, early_exit=False,
         description="STOP instruction is usually not used, but doing a STOP during mode 3 on Color Gameboy will keep the screen displaying the same data, as the PPU keeps running, and during mode3 it can access VRAM."),
     Test("daid/speed_switch_timing_div.gbc", runtime=0.5, model=CGB,
         description="Executing a STOP for a speed switch should reset the DIV register. Not doing this could cause problems with RNG for games, failing this will most certainly desync a TAS."),
