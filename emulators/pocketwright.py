@@ -5,9 +5,9 @@ import sys
 
 
 class Pocketwright(Emulator):
-    # Pocketwright is a library, so there is no window to capture. pocketwright.ts
+    # Runs Pocketwright's core directly, without its browser player. pocketwright.ts
     # runs it at normal Game Boy speed and sends back the current frame on request.
-    COMMIT = "5de6d3784e84fd8b6f8bd03e975a37b4db74a4f4"
+    COMMIT = "096c9d2fd6e07424c3ca738ef7e818f0336e08ae"
     BUN_VERSION = "1.4.5"
 
     def __init__(self):
