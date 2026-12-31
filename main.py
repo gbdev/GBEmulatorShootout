@@ -162,6 +162,12 @@ EMULATOR_SPECS = [
         'name': "GSE",
         'url': "https://github.com/CasualPokePlayer/GSE",
     },
+    {
+        'factory': lambda: _new_instance("emulators.pocketwright", "Pocketwright"),
+        'keywords': ["Pocketwright", "pocketwright"],
+        'name': "Pocketwright",
+        'url': "https://github.com/jeremychan/pocketwright",
+    },
 ]
 
 
